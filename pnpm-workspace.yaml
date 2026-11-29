@@ -1,7 +1,4 @@
-audit: false
-legacyPeerDeps: true
-updateNotifier: false
 allowBuilds:
   dprint: true
   esbuild: true
-  puppeteer: false
+  puppeteer: true
