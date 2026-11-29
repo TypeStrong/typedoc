@@ -15,7 +15,7 @@ jobs:
               with:
                   node-version: ${{ matrix.node }}
             - name: Set up pnpm
-              run: npm i -g pnpm@10
+              run: npm i -g pnpm@12
             - name: Install
               run: pnpm install
             - name: Build
@@ -46,7 +46,7 @@ jobs:
               with:
                   node-version: 18
             - name: Set up pnpm
-              run: npm i -g pnpm@10
+              run: npm i -g pnpm@12
             - name: Install
               run: pnpm install
             - name: Build
