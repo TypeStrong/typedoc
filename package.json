@@ -38,7 +38,7 @@
     },
     "engines": {
         "node": ">= 18",
-        "pnpm": ">= 10"
+        "pnpm": ">= 12"
     },
     "dependencies": {
         "@gerrit0/mini-shiki": "^3.23.0",
@@ -137,14 +137,5 @@
             "types": "./dist/types/node-utils.d.ts",
             "default": "./dist/node-utils.js"
         }
-    },
-    "pnpm": {
-        "onlyBuiltDependencies": [
-            "dprint",
-            "esbuild"
-        ],
-        "ignoredBuiltDependencies": [
-            "puppeteer"
-        ]
     }
 }

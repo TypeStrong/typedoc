@@ -10,48 +10,58 @@ jobs:
         steps:
             - name: Checkout repository
               uses: actions/checkout@v5
-            - name: Set up Node
+            - name: Set up Node (for pnpm)
+              uses: actions/setup-node@v6.3.0
+              with:
+                  node-version: 24
+            - name: Set up pnpm
+              run: npm i -g pnpm@12
+            - name: Install
+              run: pnpm install
+            - name: Set up Node ${{ matrix.node }}
+              if: matrix.node != '24'
               uses: actions/setup-node@v6.3.0
               with:
                   node-version: ${{ matrix.node }}
-            - name: Set up pnpm
-              run: npm i -g pnpm@10
-            - name: Install
-              run: pnpm install
             - name: Build
-              run: pnpm run build
+              run: npx --no-install hereby build
             - name: Test
               run: |
                   if node -e "process.exit(Number(+process.versions.node.slice(0, 2) < 23))"; then
                     export NODE_OPTIONS="--no-experimental-strip-types"
                   fi
-                  pnpm run test:full
+                  npx --no-install hereby test:full
             - name: Lint
-              run: pnpm run lint
+              run: npx --no-install hereby lint
             - name: Circular dependency check
               uses: gerrit0/circular-dependency-check@v2.0.2
               with:
                   entry: |
-                    dist/index.js
-                    dist/models.js
-                    dist/browser-utils.js
+                      dist/index.js
+                      dist/models.js
+                      dist/browser-utils.js
+
     build-windows:
         runs-on: windows-latest
         name: Node 18 Windows
         steps:
             - name: Checkout repository
               uses: actions/checkout@v5
-            - name: Set up Node
+            - name: Set up Node (for pnpm)
+              uses: actions/setup-node@v6.3.0
+              with:
+                  node-version: 24
+            - name: Set up pnpm
+              run: npm i -g pnpm@12
+            - name: Install
+              run: pnpm install
+            - name: Set up Node 18
               uses: actions/setup-node@v6.3.0
               with:
                   node-version: 18
-            - name: Set up pnpm
-              run: npm i -g pnpm@10
-            - name: Install
-              run: pnpm install
             - name: Build
-              run: pnpm run build
+              run: npx --no-install hereby build
             - name: Test
-              run: pnpm run test:full
+              run: npx --no-install hereby test:full
             - name: Lint
-              run: pnpm run lint
+              run: npx --no-install hereby lint
