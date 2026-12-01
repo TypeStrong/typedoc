@@ -243,7 +243,9 @@ export function glob(
                 return false;
             }
 
-            return mini.set.some((row) => mini.matchOne(childPath, row, /* partial */ true));
+            // minimatch 11 removed matchOne. In 10 and 11, match with partial tests each row
+            // the same way and only flips the result for a negated pattern.
+            return mini.match(childPath.join("/"), /* partial */ true) !== mini.negate;
         },
         matchDirectories: options.includeDirectories,
         followSymlinks: options.followSymlinks,
