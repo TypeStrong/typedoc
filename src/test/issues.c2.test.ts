@@ -20,8 +20,10 @@ import { equalKind, getComment, getLinks, getSigComment, query, querySig, reflTo
 import { DefaultTheme, type FileId, i18n, KindRouter, PageEvent, ReflectionSymbolId } from "../lib/index.js";
 import { normalizePath, TYPEDOC_ROOT } from "#node-utils";
 import { NormalizedPathUtils } from "#utils";
+import { CommentStyle } from "../lib/utils/options/declaration.js";
 
 const app = getConverter2App();
+const issue3166Marker = "TYPEDOC_3166_REGRESSION_BLOCK_LEAK";
 
 describe("Issue Tests", () => {
     let logger: TestLogger;
@@ -2330,5 +2332,102 @@ describe("Issue Tests", () => {
 
         const method = querySig(project, "C.method");
         equal(method.parameters, undefined);
+    });
+
+    it("#3166 keeps coverage blocks out of preceding line comments", () => {
+        app.options.setValue("commentStyle", CommentStyle.Line);
+        const project = convert();
+
+        equal(
+            Comment.combineDisplayParts(querySig(project, "add").comment?.summary),
+            "Adds two numbers.",
+            issue3166Marker,
+        );
+    });
+
+    it("#3166 preserves comment grouping boundaries across comment styles", () => {
+        const expectations = [
+            {
+                style: CommentStyle.JSDoc,
+                summaries: {
+                    lineOnly: "",
+                    blockOnly: "Block only.",
+                    blockBeforeLine: "Block before line.",
+                    lineBeforeBlock: "Block after line.",
+                    linesAcrossBlank: "",
+                    twoBlocks: "First block.",
+                },
+            },
+            {
+                style: CommentStyle.Block,
+                summaries: {
+                    lineOnly: "",
+                    blockOnly: "Block only.",
+                    blockBeforeLine: "Block before line.",
+                    lineBeforeBlock: "Block after line.",
+                    linesAcrossBlank: "",
+                    twoBlocks: "Second block.",
+                },
+            },
+            {
+                style: CommentStyle.All,
+                summaries: {
+                    lineOnly: "Line only.",
+                    blockOnly: "Block only.",
+                    blockBeforeLine: "Line after block.",
+                    lineBeforeBlock: "Block after line.",
+                    linesAcrossBlank: "Before blank line.\nAfter blank line.",
+                    twoBlocks: "Second block.",
+                },
+            },
+            {
+                style: CommentStyle.Line,
+                summaries: {
+                    lineOnly: "Line only.",
+                    blockOnly: "",
+                    blockBeforeLine: "Line after block.",
+                    lineBeforeBlock: "Line before block.",
+                    linesAcrossBlank: "Before blank line.\nAfter blank line.",
+                    twoBlocks: "",
+                },
+            },
+        ] as const;
+
+        for (const { style, summaries } of expectations) {
+            app.options.setValue("commentStyle", style);
+            const project = convert("gh3166Styles");
+            for (const [name, expected] of Object.entries(summaries)) {
+                equal(
+                    Comment.combineDisplayParts(query(project, name).comment?.summary),
+                    expected,
+                    `${issue3166Marker}: ${style}/${name}`,
+                );
+            }
+        }
+    });
+
+    it("#3166 keeps coverage blocks out of triple-slash comments", () => {
+        app.options.setValue("commentStyle", CommentStyle.TripleSlash);
+        const project = convert();
+
+        equal(
+            Comment.combineDisplayParts(querySig(project, "subtract").comment?.summary),
+            "Subtracts two numbers.",
+            `${issue3166Marker}: triple-slash`,
+        );
+    });
+
+    it("#3166 keeps block tags out of preceding line comments", () => {
+        app.options.setValue("commentStyle", CommentStyle.Line);
+        const project = convert("gh3166Tags");
+        const comment = querySig(project, "parseColor").comment;
+
+        equal(comment?.getTag("@pattern"), undefined, issue3166Marker);
+        equal(
+            Comment.combineDisplayParts(comment?.summary),
+            "Matches a color.\nSupports hexadecimal colors.",
+            issue3166Marker,
+        );
+        logger.expectNoMessage("warn: Encountered an unknown block tag @pattern");
     });
 });
