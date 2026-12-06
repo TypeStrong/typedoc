@@ -698,8 +698,6 @@ function collectCommentRanges(
 
     let collect: ts.CommentRange[] = [];
     for (const range of ranges || []) {
-        collect.push(range);
-
         switch (range.kind) {
             case ts.SyntaxKind.MultiLineCommentTrivia:
                 if (collect.length) {
