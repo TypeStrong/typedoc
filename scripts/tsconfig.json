@@ -7,5 +7,6 @@
         "rootDir": ".",
         "noImplicitAny": false
     },
-    "include": ["."]
+    "include": ["."],
+    "references": [{ "path": "../src/lib/tsconfig.json" }]
 }
