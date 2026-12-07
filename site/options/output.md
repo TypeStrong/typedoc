@@ -244,6 +244,18 @@ is not present in the highlightLanguages array.
 }
 ```
 
+## defaultHighlightLanguage
+
+Specifies the default language used to highlight fenced code blocks that do not specify
+a language. Defaults to `typescript`.
+
+```json
+{
+    "highlightLanguages": ["md", "text", "typescript"],
+    "defaultHighlightLanguage": "md"
+}
+```
+
 ## typePrintWidth
 
 Specifies the width at which to wrap code when rendering types, defaults to 80.

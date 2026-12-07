@@ -41,6 +41,9 @@ export class MarkedPlugin extends ContextAwareRendererComponent {
     @Option("darkHighlightTheme")
     accessor darkTheme!: BundledTheme;
 
+    @Option("defaultHighlightLanguage")
+    accessor defaultHighlightLanguage!: string;
+
     @Option("markdownItOptions")
     accessor markdownItOptions!: Record<string, unknown>;
 
@@ -79,7 +82,7 @@ export class MarkedPlugin extends ContextAwareRendererComponent {
      * @return A html string with syntax highlighting.
      */
     public getHighlighted(text: string, lang?: string): string {
-        lang = lang || "typescript";
+        lang = lang || this.defaultHighlightLanguage;
         lang = lang.toLowerCase();
         if (!isLoadedLanguage(lang)) {
             if (isSupportedLanguage(lang)) {
@@ -317,7 +320,7 @@ export class MarkedPlugin extends ContextAwareRendererComponent {
         this.parser = MarkdownIt({
             ...this.markdownItOptions,
             highlight: (code, lang) => {
-                code = this.getHighlighted(code, lang || "ts");
+                code = this.getHighlighted(code, lang);
                 code = code.replace(/\n$/, "") + "\n";
 
                 if (!lang) {

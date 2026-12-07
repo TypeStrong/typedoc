@@ -297,6 +297,8 @@ export default {
     help_highlightLanguages: "Specify the languages which will be loaded to highlight code when rendering",
     help_ignoredHighlightLanguages:
         "Specify languages which will be accepted as valid highlight languages, but will not be highlighted at runtime",
+    help_defaultHighlightLanguage:
+        "Specify the default language to use when highlighting code blocks without a language specified",
     help_typePrintWidth: "Width at which to wrap code to a new line when rendering a type",
     help_customCss: "Path to a custom CSS file to for the theme to import",
     help_customJs: "Path to a custom JS file to import",
@@ -420,6 +422,8 @@ export default {
     highlight_theme_0_must_be_one_of_1: "{0} must be one of the following: {1}",
     highlightLanguages_contains_invalid_languages_0:
         "highlightLanguages contains invalid languages: {0}, run typedoc --help for a list of supported languages",
+    defaultHighlightLanguage_must_be_a_supported_language_0:
+        "defaultHighlightLanguage must be a supported language, got '{0}', run typedoc --help for a list of supported languages",
     hostedBaseUrl_must_start_with_http: "hostedBaseUrl must start with http:// or https://",
     useHostedBaseUrlForAbsoluteLinks_requires_hostedBaseUrl:
         "The useHostedBaseUrlForAbsoluteLinks option requires that hostedBaseUrl be set",

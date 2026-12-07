@@ -233,6 +233,29 @@ describe("Default Options", () => {
         });
     });
 
+    describe("defaultHighlightLanguage", () => {
+        it("Defaults to typescript", () => {
+            equal(opts.getValue("defaultHighlightLanguage"), "typescript");
+        });
+
+        it("Should disallow non-strings", () => {
+            throws(() => opts.setValue("defaultHighlightLanguage", null as never));
+        });
+
+        it("Should disallow unsupported languages", () => {
+            throws(() => opts.setValue("defaultHighlightLanguage", ""));
+            throws(() => opts.setValue("defaultHighlightLanguage", "notASupportedLanguage"));
+        });
+
+        it("Should allow supported languages, aliases, and plaintext", () => {
+            doesNotThrow(() => opts.setValue("defaultHighlightLanguage", "markdown"));
+            doesNotThrow(() => opts.setValue("defaultHighlightLanguage", "md"));
+            doesNotThrow(() => opts.setValue("defaultHighlightLanguage", "text"));
+            doesNotThrow(() => opts.setValue("defaultHighlightLanguage", "txt"));
+            doesNotThrow(() => opts.setValue("defaultHighlightLanguage", "typescript"));
+        });
+    });
+
     describe("markdownItLoader", () => {
         it("Should disallow non-functions", () => {
             throws(() => opts.setValue("markdownItLoader", null as never));

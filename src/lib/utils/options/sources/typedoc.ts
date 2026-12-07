@@ -378,6 +378,21 @@ export function addTypeDocOptions(options: Pick<Options, "addDeclaration">) {
         defaultValue: OptionDefaults.ignoredHighlightLanguages,
     });
     options.addDeclaration({
+        name: "defaultHighlightLanguage",
+        help: () => i18n.help_defaultHighlightLanguage(),
+        type: ParameterType.String,
+        defaultValue: "typescript",
+        validate(value) {
+            if (!getSupportedLanguages().includes(value)) {
+                throw new Error(
+                    i18n.defaultHighlightLanguage_must_be_a_supported_language_0(
+                        value,
+                    ),
+                );
+            }
+        },
+    });
+    options.addDeclaration({
         name: "typePrintWidth",
         help: () => i18n.help_typePrintWidth(),
         type: ParameterType.Number,
