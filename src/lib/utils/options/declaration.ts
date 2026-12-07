@@ -67,6 +67,7 @@ export const rootPackageOptions = [
     "darkHighlightTheme",
     "highlightLanguages",
     "ignoredHighlightLanguages",
+    "defaultHighlightLanguage",
     "typePrintWidth",
     "customCss",
     "customJs",
@@ -240,6 +241,7 @@ export interface TypeDocOptionMap {
     darkHighlightTheme: ShikiTheme;
     highlightLanguages: string[];
     ignoredHighlightLanguages: string[];
+    defaultHighlightLanguage: string;
     typePrintWidth: number;
     customCss: NormalizedPath;
     customJs: NormalizedPath;

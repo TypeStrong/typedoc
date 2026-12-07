@@ -72,6 +72,7 @@ at the root level. The following tables indicate where an option should be set.
 | [`darkHighlightTheme`](output.md#darkhighlighttheme)                                   | Root     |                                                            |
 | [`highlightLanguages`](output.md#highlightlanguages)                                   | Root     |                                                            |
 | [`ignoredHighlightLanguages`](output.md#ignoredhighlightlanguages)                     | Root     |                                                            |
+| [`defaultHighlightLanguage`](output.md#defaulthighlightlanguage)                       | Root     |                                                            |
 | [`typePrintWidth`](output.md#typeprintwidth)                                           | Root     |                                                            |
 | [`customCss`](output.md#customcss)                                                     | Root     |                                                            |
 | [`customJs`](output.md#customjs)                                                       | Root     |                                                            |
