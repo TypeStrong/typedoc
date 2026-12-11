@@ -359,6 +359,33 @@ describe("RepositoryManager - git enabled", () => {
         equal(repo.files.size, 1);
     });
 
+    it("resolves source links in a Git worktree", async () => {
+        const worktree = tempdirProject();
+        worktree.write();
+        try {
+            await git(fix.cwd, "worktree", "add", "--detach", worktree.cwd);
+
+            const manager = new RepositoryManager(
+                "",
+                "revision",
+                "remote",
+                "link:{path}",
+                false,
+                logger,
+            );
+            const directory = join(worktree.cwd, "subfolder");
+            const file = normalizePath(join(directory, "sub.txt"));
+            await manager.initializeRepositoriesForDirs([directory]);
+
+            const repo = manager.getRepository(file);
+            ok(repo instanceof GitRepository);
+            equal(repo.getURL(file, 3), "link:subfolder/sub.txt");
+        } finally {
+            await git(fix.cwd, "worktree", "remove", "--force", worktree.cwd);
+            worktree.rm();
+        }
+    });
+
     it("Caches repositories", async () => {
         // Load cache
         const manager = new RepositoryManager(
