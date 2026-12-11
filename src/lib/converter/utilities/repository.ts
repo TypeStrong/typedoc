@@ -256,7 +256,7 @@ export class RepositoryManager {
                 checkedDirs.add(dir);
                 try {
                     const gitStats = await stat(join(dir, ".git"));
-                    return gitStats.isDirectory();
+                    return gitStats.isDirectory() || gitStats.isFile();
                 } catch {
                     return false;
                 }
