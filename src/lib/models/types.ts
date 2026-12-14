@@ -1109,7 +1109,16 @@ export class ReflectionType extends Type {
         }
 
         for (const p of this.declaration.children || []) {
-            parts.push(`${p.name}${propertySep(p)} ${typeStr(p.type)}`);
+            if (!p.type && p.signatures?.length) {
+                // Methods have signatures instead of a type
+                const optional = p.flags.isOptional ? "?" : "";
+                for (const sig of p.signatures) {
+                    parts.push(`${p.name}${optional}${sigStr(sig, ": ")}`);
+                }
+                continue;
+            }
+            const readonly = p.flags.isReadonly ? "readonly " : "";
+            parts.push(`${readonly}${p.name}${propertySep(p)} ${typeStr(p.type)}`);
         }
         for (const s of this.declaration.indexSignatures || []) {
             parts.push(sigStr(s, ": ", "[]"));
