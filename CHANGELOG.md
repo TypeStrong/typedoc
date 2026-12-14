@@ -7,6 +7,7 @@ title: Changelog
 ### Bug Fixes
 
 - Anchor links in the mobile hamburger menu now correctly scroll to their target, #3049.
+- Type literals converted to strings now include method signatures and `readonly` modifiers instead of rendering methods as `any`.
 
 ## v0.28.20 (2026-07-05)
 

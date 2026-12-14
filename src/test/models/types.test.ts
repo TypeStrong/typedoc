@@ -2,7 +2,13 @@
 
 import * as T from "../../lib/models/types.js";
 import { strictEqual as equal } from "assert";
-import { ProjectReflection } from "../../lib/models/index.js";
+import {
+    DeclarationReflection,
+    ProjectReflection,
+    ReflectionFlag,
+    ReflectionKind,
+    SignatureReflection,
+} from "../../lib/models/index.js";
 import { FileRegistry } from "../../lib/models/FileRegistry.js";
 
 describe("Type.toString", () => {
@@ -309,6 +315,46 @@ describe("Type.toString", () => {
         it("Works with asserts", () => {
             const type = new T.PredicateType("X", true, new T.LiteralType(1));
             equal(type.toString(), "asserts X is 1");
+        });
+    });
+
+    describe("Reflection types", () => {
+        it("Includes method signatures", () => {
+            const literal = new DeclarationReflection("__type", ReflectionKind.TypeLiteral);
+            const method = new DeclarationReflection("unwrap", ReflectionKind.Method, literal);
+            const sig = new SignatureReflection("unwrap", ReflectionKind.CallSignature, method);
+            sig.type = new T.InferredType("T");
+            method.signatures = [sig];
+            literal.children = [method];
+
+            const type = new T.ReflectionType(literal);
+            equal(type.toString(), "{ unwrap(): infer T }");
+        });
+
+        it("Includes each overload of optional methods", () => {
+            const literal = new DeclarationReflection("__type", ReflectionKind.TypeLiteral);
+            const method = new DeclarationReflection("on", ReflectionKind.Method, literal);
+            method.setFlag(ReflectionFlag.Optional, true);
+            const first = new SignatureReflection("on", ReflectionKind.CallSignature, method);
+            first.type = new T.IntrinsicType("void");
+            const second = new SignatureReflection("on", ReflectionKind.CallSignature, method);
+            second.type = new T.IntrinsicType("string");
+            method.signatures = [first, second];
+            literal.children = [method];
+
+            const type = new T.ReflectionType(literal);
+            equal(type.toString(), "{ on?(): void; on?(): string }");
+        });
+
+        it("Includes readonly modifiers", () => {
+            const literal = new DeclarationReflection("__type", ReflectionKind.TypeLiteral);
+            const prop = new DeclarationReflection("shape", ReflectionKind.Property, literal);
+            prop.setFlag(ReflectionFlag.Readonly, true);
+            prop.type = new T.LiteralType(1);
+            literal.children = [prop];
+
+            const type = new T.ReflectionType(literal);
+            equal(type.toString(), "{ readonly shape: 1 }");
         });
     });
 
