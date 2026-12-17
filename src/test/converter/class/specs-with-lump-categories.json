@@ -693,7 +693,7 @@
                             ]
                         },
                         {
-                            "id": 78,
+                            "id": 80,
                             "name": "[toStringTag]",
                             "variant": "declaration",
                             "kind": 1024,
@@ -713,7 +713,7 @@
                             "defaultValue": "\"computed\""
                         },
                         {
-                            "id": 79,
+                            "id": 81,
                             "name": "literal",
                             "variant": "declaration",
                             "kind": 1024,
@@ -733,7 +733,7 @@
                             "defaultValue": "true"
                         },
                         {
-                            "id": 80,
+                            "id": 78,
                             "name": "literal2",
                             "variant": "declaration",
                             "kind": 1024,
@@ -753,7 +753,7 @@
                             "defaultValue": "true"
                         },
                         {
-                            "id": 81,
+                            "id": 79,
                             "name": "y",
                             "variant": "declaration",
                             "kind": 1024,
@@ -783,10 +783,10 @@
                         {
                             "title": "Properties",
                             "children": [
-                                78,
-                                79,
                                 80,
-                                81
+                                81,
+                                78,
+                                79
                             ]
                         }
                     ],
@@ -5707,22 +5707,22 @@
         "78": {
             "packageName": "typedoc",
             "packagePath": "src/test/converter/class/class.ts",
-            "qualifiedName": "ComputedNames.[toStringTag]"
+            "qualifiedName": "ComputedNames.literal2"
         },
         "79": {
             "packageName": "typedoc",
             "packagePath": "src/test/converter/class/class.ts",
-            "qualifiedName": "ComputedNames.literal"
+            "qualifiedName": "ComputedNames.y"
         },
         "80": {
             "packageName": "typedoc",
             "packagePath": "src/test/converter/class/class.ts",
-            "qualifiedName": "ComputedNames.literal2"
+            "qualifiedName": "ComputedNames.[toStringTag]"
         },
         "81": {
             "packageName": "typedoc",
             "packagePath": "src/test/converter/class/class.ts",
-            "qualifiedName": "ComputedNames.y"
+            "qualifiedName": "ComputedNames.literal"
         },
         "82": {
             "packageName": "typedoc",

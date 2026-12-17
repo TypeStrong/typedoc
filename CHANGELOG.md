@@ -13,8 +13,7 @@ title: Changelog
 - Watch mode now watches the files of the program and creates a new program when one of them changes, as TypeScript 7 has no watch API.
 - JSDoc `@enum` tags no longer add a declaration to the variable they document, as TypeScript 7 does not support them.
   Variables with an `@enum` tag are still converted as enumerations.
-- Union members are listed in the order they were written when the union is declared with a type annotation.
-  Unions which TypeScript infers are listed in the order which TypeScript 7 gives them.
+- TypeScript 7 can report union members in a different order, so their order in generated documentation may change.
 
 ### Bug Fixes
 

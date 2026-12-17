@@ -442,7 +442,6 @@ export class ImplementsPlugin extends ConverterComponent {
                         reflection,
                         clause,
                         expr,
-                        parentType,
                         parentProperty,
                         isInherit,
                     );
@@ -624,22 +623,15 @@ function createLink(
     reflection: DeclarationReflection,
     clause: ts.HeritageClause,
     expr: ts.HeritageClauseElement,
-    parentType: ts.Type,
     symbol: ts.Symbol,
     isInherit: boolean,
 ) {
     const name = `${getHeritageName(expr).getText()}.${getHumanName(symbol.name)}`;
 
-    // We should always have rootSymbols, but check just in case. We use the first
-    // symbol here as TypeDoc's models don't have multiple symbols for the parent
-    // reference. This is technically wrong because symbols might be declared in
-    // multiple locations (interface declaration merging), but that's an uncommon
-    // enough use case that it doesn't seem worthwhile to complicate the rest of the
-    // world to deal with it.
-    // Note that we also need to check that the root symbol isn't this symbol.
-    // This seems to happen sometimes when dealing with interface inheritance.
-    const rootSymbol = getRootSymbol(context.checker, symbol, parentType);
-    const ref = rootSymbol !== symbol
+    // A member can have multiple roots, but TypeDoc can only link to one.
+    // Avoid self-references when an interface inherits the original symbol.
+    const [rootSymbol] = context.checker.getRootSymbols(symbol);
+    const ref = rootSymbol && rootSymbol !== symbol
         ? context.createSymbolReference(rootSymbol, context, name)
         : ReferenceType.createBrokenReference(name, context.project, undefined);
 
@@ -716,45 +708,4 @@ function isValidRef(ref: ReferenceType) {
     return !!ref.reflection?.parent?.kindOf(
         ReflectionKind.ClassOrInterface | ReflectionKind.Method | ReflectionKind.Constructor,
     );
-}
-
-// TypeScript 7 has no getRootSymbols, so this follows the instantiation targets of the symbol.
-// Properties of unions and intersections have no single root and keep their own symbol.
-// Properties of mapped types, such as Partial<T>, keep the declarations of the property they map.
-function getRootSymbol(checker: ts.Checker, symbol: ts.Symbol, parentType: ts.Type): ts.Symbol {
-    const seen = new Set<ts.Symbol>([symbol]);
-    let target = symbol;
-    for (;;) {
-        const next = checker.getTargetSymbol(target);
-        if (seen.has(next)) {
-            break;
-        }
-        seen.add(next);
-        target = next;
-    }
-
-    // TypeScript 7 also instantiates the members of classes which are not generic. TypeScript 6
-    // only instantiated the members of generic instantiations, and members inherited from further up.
-    const declaredByParent = target.getParent() === parentType.getSymbol();
-    const root = isGenericInstantiation(checker, parentType) || !declaredByParent ? target : symbol;
-
-    if (root.checkFlags & ts.CheckFlags.Mapped) {
-        const declaration = getDeclarations(root)[0];
-        const origin = declaration && checker.getSymbolOfDeclaration(declaration);
-        if (origin && !seen.has(origin)) {
-            return origin;
-        }
-    }
-
-    return root;
-}
-
-// A reference to a class also has a type argument for `this`, which does not count here.
-function isGenericInstantiation(checker: ts.Checker, type: ts.Type): boolean {
-    if (!type.isTypeReference()) {
-        return false;
-    }
-    const parameters = type.getTarget().getTypeParameters();
-    const args = checker.getTypeArguments(type);
-    return parameters.some((param, i) => args[i] !== param);
 }

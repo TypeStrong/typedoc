@@ -15,7 +15,6 @@ import {
     PredicateType,
     QueryType,
     ReferenceType,
-    type Reflection,
     ReflectionFlag,
     ReflectionKind,
     ReflectionType,
@@ -156,16 +155,12 @@ export function convertType(
         return requestBugReport(context, typeOrNode);
     }
 
-    // TypeScript 6 gave unions the type that they were written as, their origin, such as
-    // `A | B` where A is itself a union or `A & B` where A is a union, which the TypeScript 7
-    // API does not expose. TypeScript 7 also orders the members of a union differently. If the
-    // type was declared with such a type node, rebuild the type from the node's members.
-    // aliasSymbol check is important - #2468
-    if (typeOrNode.isUnionType() && maybeNode && !typeOrNode.getAliasSymbol()) {
-        const rebuilt = convertUnionFromNode(context, typeOrNode, maybeNode) ??
-            convertKeyofFromNode(context, typeOrNode, maybeNode);
-        if (rebuilt) {
-            return rebuilt;
+    // typeToTypeNode serializes a union using its origin, which can also be an
+    // intersection or a keyof type. Preserve references to named aliases (#2468).
+    if (typeOrNode.isUnionType() && !typeOrNode.getAliasSymbol()) {
+        const origin = typeOrNode.getOrigin();
+        if (origin) {
+            return convertType(context, origin);
         }
     }
 
@@ -188,12 +183,11 @@ export function convertType(
     let converter = converters.get(node.kind);
     if (converter) {
         // Hacky fix for #2011, need to find a better way to choose the converter.
-        // TypeScript 7 also serializes a union as the intersection it was created from.
         if (
             converter === intersectionConverter &&
             !typeOrNode.isIntersectionType()
         ) {
-            converter = typeOrNode.isUnionType() ? unionConverter : typeLiteralConverter;
+            converter = typeLiteralConverter;
         }
 
         seenTypes.add(typeOrNode.id);
@@ -1099,7 +1093,7 @@ const typeOperatorConverter: TypeConverter<ts.TypeOperatorNode> = {
             supportedOperatorNames[node.operator],
         );
     },
-    convertType(context, type, node, originalNode) {
+    convertType(context, type, node) {
         // readonly is only valid on array and tuple literal types.
         if (node.operator === ts.SyntaxKind.ReadonlyKeyword) {
             const resolved = resolveReference(type);
@@ -1114,28 +1108,11 @@ const typeOperatorConverter: TypeConverter<ts.TypeOperatorNode> = {
             return new TypeOperatorType(inner, "readonly");
         }
 
-        // keyof will only show up with generic functions, otherwise it gets eagerly
-        // resolved to a union of strings.
-        if (node.operator === ts.SyntaxKind.KeyOfKeyword) {
-            if (type.isIndexType()) {
-                return new TypeOperatorType(
-                    convertType(context, type.getTarget()),
-                    "keyof",
-                );
-            }
-
-            // TypeScript 7 serializes a union of keys as the keyof type that it was created
-            // from, which the API does not expose. Use the declared type node if there is one.
-            if (
-                originalNode &&
-                ts.isTypeOperatorNode(originalNode) &&
-                originalNode.operator === ts.SyntaxKind.KeyOfKeyword
-            ) {
-                return typeOperatorConverter.convert(context, originalNode);
-            }
-            if (type.isUnionType()) {
-                return unionConverter.convertType(context, type, null!, originalNode);
-            }
+        if (node.operator === ts.SyntaxKind.KeyOfKeyword && type.isIndexType()) {
+            return new TypeOperatorType(
+                convertType(context, type.getTarget()),
+                "keyof",
+            );
         }
 
         // TS drops `unique` in `unique symbol` everywhere. If someone used it, we ought
@@ -1220,177 +1197,6 @@ function resolveReference(type: ts.Type): ts.Type {
         return type.getTarget();
     }
     return type;
-}
-
-function convertUnionFromNode(
-    context: Context,
-    type: ts.UnionType,
-    node: ts.TypeNode,
-): SomeType | undefined {
-    while (ts.isParenthesizedTypeNode(node)) {
-        node = node.type;
-    }
-    if (!ts.isUnionTypeNode(node) && !ts.isIntersectionTypeNode(node)) {
-        return;
-    }
-
-    // The node must describe the same type. It might not be the same type object if the
-    // declaration belongs to a base type which this member was inherited from, or if the
-    // signature was instantiated with its own copy of a type parameter.
-    const nodeType = context.checker.getTypeFromTypeNode(node);
-    if (
-        nodeType.id !== type.id &&
-        context.checker.typeToString(nodeType) !== context.checker.typeToString(type)
-    ) {
-        return;
-    }
-
-    if (ts.isIntersectionTypeNode(node)) {
-        return new IntersectionType(
-            node.types.map((member) =>
-                convertType(context, context.checker.getTypeFromTypeNode(member), getMemberHint(member))
-            ),
-        );
-    }
-
-    // TypeScript 6 ordered union members by creation, which put intrinsic types such as void
-    // first and kept the rest in the order they were written.
-    const constituents = new Set(type.getTypes().map((t) => t.id));
-    const members = node.types.map((member, index) => {
-        const memberType = context.checker.getTypeFromTypeNode(member);
-        const memberTypes = memberType.isUnionType() ? memberType.getTypes() : [memberType];
-        return {
-            member,
-            memberType,
-            // Without strictNullChecks, null and undefined are not part of the union.
-            included: !(memberType.flags & (ts.TypeFlags.Null | ts.TypeFlags.Undefined)) ||
-                memberTypes.some((t) => constituents.has(t.id)),
-            order: getIntrinsicOrder(memberType) ?? index,
-        };
-    }).filter((m) => m.included);
-    members.sort((a, b) => a.order - b.order);
-
-    const types = members.map((m) => convertType(context, m.memberType, getMemberHint(m.member)));
-    normalizeUnion(types);
-    sortUnion(types);
-    return new UnionType(types);
-}
-
-// The order in which TypeScript 6 created intrinsic types, which put them first in unions.
-const intrinsicOrder = [
-    ts.TypeFlags.Any,
-    ts.TypeFlags.Unknown,
-    ts.TypeFlags.Undefined,
-    ts.TypeFlags.Null,
-    ts.TypeFlags.String,
-    ts.TypeFlags.Number,
-    ts.TypeFlags.BigInt,
-    ts.TypeFlags.Boolean | ts.TypeFlags.BooleanLiteral,
-    ts.TypeFlags.ESSymbol,
-    ts.TypeFlags.Void,
-    ts.TypeFlags.Never,
-    ts.TypeFlags.NonPrimitive,
-];
-
-function getIntrinsicOrder(type: ts.Type): number | undefined {
-    if (!type.isIntrinsicType() && !(type.flags & ts.TypeFlags.Boolean)) {
-        return;
-    }
-    const index = intrinsicOrder.findIndex((flags) => type.flags & flags);
-    return index === -1 ? undefined : index - intrinsicOrder.length;
-}
-
-/**
- * A member inherited from a generic base type has the union of keys of the type argument
- * where it was declared as `keyof T`, or as a type which resolves to the same union, such as
- * `Extract<keyof T, string>`. TypeScript 6 kept `keyof` with the type argument as the origin of
- * the union. Find the type argument for T in the base types of the class or interface being converted.
- */
-function convertKeyofFromNode(
-    context: Context,
-    type: ts.UnionType,
-    node: ts.TypeNode,
-): SomeType | undefined {
-    while (ts.isParenthesizedTypeNode(node)) {
-        node = node.type;
-    }
-
-    const candidates: ts.Type[] = [];
-    if (ts.isTypeOperatorNode(node) && node.operator === ts.SyntaxKind.KeyOfKeyword) {
-        const declared = context.checker.getTypeFromTypeNode(node.type);
-        if (!declared.isTypeParameter()) {
-            candidates.push(declared);
-        }
-    }
-
-    const visit = (child: ts.Node): undefined => {
-        if (ts.isTypeReferenceNode(child)) {
-            const referenced = context.checker.getTypeFromTypeNode(child);
-            const argument = referenced.isTypeParameter() ? findTypeArgument(context, referenced) : undefined;
-            if (argument) {
-                candidates.push(argument);
-            }
-        }
-        child.forEachChild(visit);
-    };
-    visit(node);
-
-    const target = candidates.find((candidate) => hasKeys(context, candidate, type));
-    return target && new TypeOperatorType(convertType(context, target), "keyof");
-}
-
-function hasKeys(context: Context, target: ts.Type, keys: ts.UnionType) {
-    const names = new Set(context.checker.getPropertiesOfType(target).map((prop) => prop.name));
-    const values = keys.getTypes().map((key) =>
-        key.isStringLiteralType() || key.isNumberLiteralType() ? String(key.value) : undefined
-    );
-    return values.length === names.size && values.every((value) => value !== undefined && names.has(value));
-}
-
-function findTypeArgument(context: Context, parameter: ts.TypeParameter): ts.Type | undefined {
-    let owner: Reflection | undefined = context.scope;
-    while (owner && !owner.kindOf(ReflectionKind.ClassOrInterface)) {
-        owner = owner.parent;
-    }
-    const ownerSymbol = owner && context.getSymbolFromReflection(owner);
-    if (!ownerSymbol) {
-        return;
-    }
-
-    // Walk up the base types, mapping the type parameters of each base to the type arguments it was given.
-    const queue: [ts.Type, Map<number, ts.Type>][] = [[
-        context.checker.getDeclaredTypeOfSymbol(ownerSymbol),
-        new Map(),
-    ]];
-    const seen = new Set<number>();
-    while (queue.length) {
-        const [current, mapping] = queue.shift()!;
-        if (seen.has(current.id) || !current.isClassOrInterface()) continue;
-        seen.add(current.id);
-
-        for (const base of context.checker.getBaseTypes(current)) {
-            if (!base.isTypeReference()) continue;
-            const baseTarget = base.getTarget();
-            const args = context.checker.getTypeArguments(base).map((arg) => mapping.get(arg.id) ?? arg);
-            const parameters = baseTarget.getTypeParameters();
-            const index = parameters.indexOf(parameter);
-            if (index !== -1) {
-                return args[index];
-            }
-            queue.push([baseTarget, new Map(parameters.map((param, i) => [param.id, args[i]]))]);
-        }
-    }
-}
-
-// TypeScript 6 converted the members of a union from their types alone. The node is only passed
-// on where it is needed to rebuild the member, so that type arguments with defaults are kept.
-function getMemberHint(member: ts.TypeNode): ts.TypeNode | undefined {
-    while (ts.isParenthesizedTypeNode(member)) {
-        member = member.type;
-    }
-    if (ts.isUnionTypeNode(member) || ts.isIntersectionTypeNode(member) || ts.isTypeOperatorNode(member)) {
-        return member;
-    }
 }
 
 function nonEmpty<T>(array: readonly T[]): readonly T[] | undefined {

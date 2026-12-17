@@ -45,7 +45,7 @@
         "lunr": "^2.3.9",
         "markdown-it": "^14.3.0",
         "minimatch": "^10.2.5",
-        "typescript": "7.1.0-beta",
+        "typescript": "7.1.2",
         "yaml": "^2.9.0"
     },
     "devDependencies": {

@@ -1140,6 +1140,23 @@ describe("Behavior Tests", () => {
         equal(sig.parameters[1].type?.toString(), "NoInfer<C>");
     });
 
+    it("Preserves union aliases and keyof in inferred return types", () => {
+        const project = convert("unionOrigins");
+        const result = querySig(project, "maybeColor").type;
+        equal(result?.type, "union");
+        equal(result.toString(), "Color | undefined");
+        const color = result.types[0];
+        equal(color.type, "reference");
+        equal(color.reflection, query(project, "Color"));
+        equal(querySig(project, "key").type?.toString(), "keyof Item");
+    });
+
+    it("Links a property inherited through an intersection to its first declaration", () => {
+        const project = convert("intersectionInheritance");
+        const prop = query(project, "Child.prop");
+        equal(prop.inheritedFrom?.reflection, query(project, "First.prop"));
+    });
+
     it("Keeps keyof for type arguments of generic base types", () => {
         const project = convert("inheritedKeyof");
         for (const name of ["Source", "DerivedSource", "NamedSource"]) {

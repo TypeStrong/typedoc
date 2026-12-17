@@ -131,12 +131,7 @@ export function createSignature(
 
     const predicate = context.checker.getTypePredicateOfSignature(signature);
     if (predicate) {
-        const predicateNode = declaration && getTypeAnnotation(declaration);
-        sigRef.type = convertPredicate(
-            predicate,
-            sigRefCtx,
-            predicateNode && ts.isTypePredicateNode(predicateNode) ? predicateNode.type : undefined,
-        );
+        sigRef.type = convertPredicate(predicate, sigRefCtx);
     } else if (kind == ReflectionKind.SetSignature) {
         sigRef.type = new IntrinsicType("void");
     } else if (declaration?.type?.kind === ts.SyntaxKind.ThisType) {
@@ -414,7 +409,7 @@ function isOptionalParameter(declaration: ts.ParameterDeclaration) {
     const name = ts.isIdentifier(declaration.name) ? declaration.name.text : undefined;
     return !!name &&
         (declaration.parent.jsDoc ?? []).some((doc) =>
-            (doc as ts.JSDoc).tags?.some((tag) =>
+            doc.tags?.some((tag) =>
                 ts.isJSDocParameterTag(tag) &&
                 ts.isIdentifier(tag.name) &&
                 tag.name.text === name &&
@@ -470,13 +465,11 @@ export function convertTypeParameters(
         );
         const paramCtx = context.withScope(paramRefl);
 
-        // The declared nodes let the converter recover a `keyof` constraint, which
-        // the TypeScript 7 API only returns as the resolved union of keys.
         paramRefl.type = constraintT
-            ? context.converter.convertType(paramCtx, constraintT, declaration?.constraint)
+            ? context.converter.convertType(paramCtx, constraintT)
             : void 0;
         paramRefl.default = defaultT
-            ? context.converter.convertType(paramCtx, defaultT, declaration?.defaultType)
+            ? context.converter.convertType(paramCtx, defaultT)
             : void 0;
 
         // No way to determine this from the type parameter itself, need to go back to the declaration
@@ -573,7 +566,6 @@ function getVariance(
 function convertPredicate(
     predicate: ts.TypePredicate,
     context: Context,
-    typeNode: ts.TypeNode | undefined,
 ): PredicateType {
     let name: string;
     switch (predicate.kind) {
@@ -603,7 +595,7 @@ function convertPredicate(
         name,
         asserts,
         predicate.type
-            ? context.converter.convertType(context, predicate.type, typeNode)
+            ? context.converter.convertType(context, predicate.type)
             : void 0,
     );
 }
