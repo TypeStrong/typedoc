@@ -1,17 +1,19 @@
-# TypeDoc
+# typedoc-ts7
 
-Documentation generator for TypeScript projects.
+`typedoc-ts7` is an unofficial fork of [TypeDoc](https://github.com/TypeStrong/typedoc) for TypeScript 7.1.
 
 ## Documentation
 
-For more detailed documentation, the changelog, and TypeDoc documentation rendered with TypeDoc, see https://typedoc.org.
+See the [TypeDoc documentation](https://typedoc.org/) for configuration, themes, and usage.
+Use the installation command below for this fork.
 
 ## Installation
 
-TypeDoc runs on Node.js and is available as a NPM package.
+The npm alias installs `typedoc-ts7` under the name `typedoc` so existing imports and plugins can find it.
 
-```text
-npm install typedoc --save-dev
+```sh
+npm install --save-dev typedoc@npm:typedoc-ts7
+npx typedoc
 ```
 
 ## Usage
@@ -79,8 +81,6 @@ of available options. Some commonly used options are:
 
 ## Contributing
 
-This project is maintained by a community of developers. Contributions are welcome and appreciated.
-You can find TypeDoc on GitHub; feel free to open an issue or create a pull request:
-https://github.com/TypeStrong/typedoc
+Please report issues specific to TypeScript 7 compatibility on [the fork](https://github.com/birkskyum/typedoc).
 
 For more information, read the [contribution guide](https://github.com/TypeStrong/typedoc/blob/master/.github/CONTRIBUTING.md).
