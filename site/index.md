@@ -7,8 +7,8 @@ TypeDoc generates documentation based on your exports. It will follow re-exports
 to document members declared in other files for each entry point.
 
 ```bash
-# Install
-npm install --save-dev typedoc
+# Install the TypeScript 7 fork under the name used by TypeDoc plugins
+npm install --save-dev typedoc@npm:typedoc-ts7
 
 # Build docs using package.json "exports" or "main" fields as entry points
 npx typedoc

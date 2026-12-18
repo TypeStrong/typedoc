@@ -4,8 +4,8 @@ title: Overview
 
 ## Requirements
 
-TypeDoc requires [Node.js](https://nodejs.org/) to run. It supports the current LTS
-version or newer. It can be installed either locally to your project or globally.
+TypeDoc requires [Node.js](https://nodejs.org/) 20.16 or later in the 20.x line, or Node.js 22.3 or later.
+It can be installed either locally to your project or globally.
 
 > [!warning]
 > If you install globally, be aware that [npm/cli#7057](https://github.com/npm/cli/issues/7057)
