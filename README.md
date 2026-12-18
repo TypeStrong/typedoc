@@ -9,6 +9,8 @@ Use the installation command below for this fork.
 
 ## Installation
 
+Use Node.js 20.16 or later in the 20.x line, or Node.js 22.3 or later.
+
 The npm alias installs `typedoc-ts7` under the name `typedoc` so existing imports and plugins can find it.
 
 ```sh

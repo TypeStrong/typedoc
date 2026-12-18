@@ -6,6 +6,7 @@ title: Changelog
 
 ### Breaking Changes
 
+- TypeDoc requires Node.js 20.16 or later in the 20.x line, or Node.js 22.3 or later, because the TypeScript 7 API uses `process.getBuiltinModule`.
 - TypeDoc now uses the TypeScript 7 API and depends on TypeScript 7.1 itself, instead of the TypeScript version installed in the documented project.
   Projects written for TypeScript 6 can still be documented if they compile without `ignoreDeprecations`, as TypeScript 7 removes the options which TypeScript 6 deprecated.
 - The `TypeScript` export and the compiler types in TypeDoc's API, such as `Context.checker` and `Context.program`, now come from the TypeScript 7 API.

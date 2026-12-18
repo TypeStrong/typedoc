@@ -37,7 +37,7 @@
         "url": "https://github.com/TypeStrong/TypeDoc/issues"
     },
     "engines": {
-        "node": ">= 18",
+        "node": "^20.16.0 || >=22.3.0",
         "pnpm": ">= 10"
     },
     "dependencies": {
