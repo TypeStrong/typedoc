@@ -107,6 +107,7 @@
             "html-spa",
             "text-summary"
         ],
+        "exclude-after-remap": true,
         "exclude": [
             "**/*.d.ts",
             "src/test",
