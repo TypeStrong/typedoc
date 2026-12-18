@@ -102,7 +102,6 @@ function buildLocaleExports(changedFiles = []) {
             `const translations: Record<string, string>;\nexport default translations;\n`,
         );
     }
-    program.emit();
     api.close();
 }
 
