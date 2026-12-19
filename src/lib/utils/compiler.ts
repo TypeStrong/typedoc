@@ -1,13 +1,33 @@
+import { resolve } from "node:path";
 import * as ts from "../ts.js";
 
 let api: ts.API | undefined;
+let requestedServerPath: string | undefined;
+let apiServerPath: string | undefined;
+
+/**
+ * Set the compiler executable used when the TypeScript API process is started.
+ * Returns false if the process has already been started with a different executable.
+ */
+export function setTypeScriptServerPath(path: string | undefined): boolean {
+    requestedServerPath = path || undefined;
+    return !api || resolveServerPath() === apiServerPath;
+}
+
+function resolveServerPath(): string | undefined {
+    const path = requestedServerPath || process.env["TYPEDOC_TSSERVER_PATH"];
+    return path ? resolve(process.cwd(), path) : undefined;
+}
 
 /**
  * Get the TypeScript API, which starts a compiler process the first time it is
  * used. All programs in this process share it.
  */
 export function getTypeScriptApi(): ts.API {
-    api ??= new ts.API({ cwd: process.cwd() });
+    if (!api) {
+        apiServerPath = resolveServerPath();
+        api = new ts.API({ cwd: process.cwd(), tsserverPath: apiServerPath });
+    }
     return api;
 }
 

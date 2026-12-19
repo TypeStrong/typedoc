@@ -52,6 +52,7 @@ export type OutputSpecification = {
  */
 export const rootPackageOptions = [
     // Configuration Options
+    "tsserverPath",
     "plugin",
     // Input Options
     "packageOptions",
@@ -190,6 +191,7 @@ export interface TypeDocOptionMap {
     // Configuration
     options: NormalizedPath;
     tsconfig: NormalizedPath;
+    tsserverPath: NormalizedPath;
     compilerOptions: unknown;
     plugin: NormalizedPathOrModuleOrFunction[];
     lang: string;

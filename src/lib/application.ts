@@ -41,7 +41,7 @@ import { Converter } from "./converter/index.js";
 import { Renderer } from "./output/renderer.js";
 
 import { FileRegistry } from "#models";
-import { deriveRootDir, glob, readFile } from "#node-utils";
+import { deriveRootDir, glob, readFile, setTypeScriptServerPath } from "#node-utils";
 import { type GlobString, i18n, Logger, LogLevel, type TranslatedString, unique } from "#utils";
 import { ok } from "assert";
 import { ApplicationEvents } from "./application-events.js";
@@ -315,6 +315,13 @@ export class Application extends AbstractComponent<
 
         if (this.files instanceof ValidatingFileRegistry) {
             this.files.basePath = this.options.getValue("basePath");
+        }
+
+        const tsserverPath = this.options.getValue("tsserverPath");
+        if (!setTypeScriptServerPath(tsserverPath)) {
+            this.logger.warn(
+                i18n.tsserverPath_0_ignored_compiler_already_started(nicePath(tsserverPath)),
+            );
         }
 
         for (

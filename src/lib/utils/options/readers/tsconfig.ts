@@ -11,6 +11,7 @@ import { createRequire } from "module";
 import { tsdocBlockTags, tsdocInlineTags, tsdocModifierTags } from "../tsdoc-defaults.js";
 import { findTsConfigFile, getTypeDocOptionsFromTsConfig, readTsConfig } from "../../tsconfig.js";
 import { diagnostics } from "../../loggers.js";
+import { setTypeScriptServerPath } from "../../compiler.js";
 
 function isSupportForTags(obj: unknown): obj is Record<TagString, boolean | undefined> {
     return (
@@ -83,6 +84,7 @@ export class TSConfigReader implements OptionsReader {
         logger.verbose(`Reading tsconfig at ${nicePath(fileToRead)}`);
         this.addTagsFromTsdocJson(container, logger, resolve(fileToRead));
 
+        setTypeScriptServerPath(container.getValue("tsserverPath"));
         const parsed = readTsConfig(fileToRead, logger);
         if (!parsed) {
             return;
