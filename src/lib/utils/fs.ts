@@ -225,6 +225,11 @@ export function glob(
     options: { includeDirectories?: boolean; followSymlinks?: boolean } = {},
 ): NormalizedPath[] {
     const mini = new Minimatch(pattern);
+    // `matchOne` was private in minimatch 10 and removed in 11. The public
+    // partial matcher preserves "could this path prefix still match a row"
+    // semantics; flipNegate keeps the pre-11 behavior of testing negated rows
+    // for traversal even though `matches` applies the negation.
+    const partialMini = new Minimatch(pattern, { partial: true, flipNegate: true });
     const shouldIncludeNodeModules = pattern.includes("node_modules");
 
     const controller: DiscoverFilesController = {
@@ -243,7 +248,7 @@ export function glob(
                 return false;
             }
 
-            return mini.set.some((row) => mini.matchOne(childPath, row, /* partial */ true));
+            return partialMini.match(childPath.join("/"));
         },
         matchDirectories: options.includeDirectories,
         followSymlinks: options.followSymlinks,
