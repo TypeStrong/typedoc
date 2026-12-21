@@ -81,9 +81,9 @@ component, consult its API documentation. All components are available on the
 ### Options
 
 TypeDoc provides some 30 options which determine how the project model is generated and output to disk.
-The [Options](https://typedoc.org/api/classes/Configuration.Options.html) class consolidates application options into a single location and handles type conversion.
+The [Options](https://typedoc.org/api/classes/Options.html) class consolidates application options into a single location and handles type conversion.
 
-There are 11 builtin option types as specified by the [ParameterType](https://typedoc.org/api/enums/Configuration.ParameterType.html) enum.
+There are 11 builtin option types as specified by the [ParameterType](https://typedoc.org/api/enums/ParameterType.html) enum.
 
 - `String` - A string
 - `Path` - A string which will be resolved to a path. Paths in config files will be resolved relative to the config directory.
@@ -98,9 +98,9 @@ There are 11 builtin option types as specified by the [ParameterType](https://ty
 - `GlobArray` - An array of globs. Globs will be resolved if they do not start with `**`, after skipping leading `!` and `#` characters.
 
 Options are discovered and set by option readers, which are documented in the
-[Configuration.OptionsReader](https://typedoc.org/api/interfaces/Configuration.OptionsReader.html) interface.
+[OptionsReader](https://typedoc.org/api/interfaces/OptionsReader.html) interface.
 
-Plugins can declare their own options by calling [Options.addDeclaration](https://typedoc.org/api/classes/Configuration.Options.html#adddeclaration)
+Plugins can declare their own options by calling [Options.addDeclaration](https://typedoc.org/api/classes/Options.html#adddeclaration)
 
 ### Plugins
 
@@ -129,7 +129,7 @@ export function load(app: Application) {
 ### Converters
 
 TypeDoc converts the syntax tree created by TypeScript into its own structure of
-[Reflections](https://typedoc.org/api/classes/Models.Reflection.html) to allow
+[Reflections](https://typedoc.org/api/classes/Reflection.html) to allow
 themes and serialization to work with a standard object format. Conversion is
 done primarily in three files.
 
