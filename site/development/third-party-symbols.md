@@ -169,15 +169,15 @@ export function load(app: Application) {
 ```
 
 The unknown symbol resolver will also be passed the reflection containing the
-link and, if the link was defined by the user, the [Models.CommentDisplayPart]
+link and, if the link was defined by the user, the [CommentDisplayPart]
 which was parsed into the [DeclarationReference] provided as the first argument.
 
 If `--useTsLinkResolution` is on (the default), it may also be passed a
-[Models.ReflectionSymbolId] referencing the symbol that TypeScript resolves the
+[ReflectionSymbolId] referencing the symbol that TypeScript resolves the
 link to.
 
 [externalSymbolLinkMappings]: https://typedoc.org/options/comments/#externalsymbollinkmappings
-[Converter.addUnknownSymbolResolver]: https://typedoc.org/api/classes/Converter.html#addUnknownSymbolResolver
-[Models.CommentDisplayPart]: https://typedoc.org/api/types/Models.CommentDisplayPart.html
+[Converter.addUnknownSymbolResolver]: https://typedoc.org/api/classes/Converter.html#addunknownsymbolresolver
+[CommentDisplayPart]: https://typedoc.org/api/types/CommentDisplayPart.html
 [DeclarationReference]: https://typedoc.org/api/interfaces/DeclarationReference.html
-[Models.ReflectionSymbolId]: https://typedoc.org/api/classes/Models.ReflectionSymbolId.html
+[ReflectionSymbolId]: https://typedoc.org/api/classes/ReflectionSymbolId.html
