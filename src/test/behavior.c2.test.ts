@@ -872,6 +872,14 @@ describe("Behavior Tests", () => {
         ]);
     });
 
+    it("Keeps escaped braces in the text of links resolved by TypeScript", () => {
+        const project = convert("linkTextEscapedBrace");
+        const text = query(project, "links").comment?.summary
+            .filter((part) => part.kind === "inline-tag")
+            .map((part) => part.text);
+        equal(text, ["text with } brace", "plain text", "some text | with pipe", "Foo"]);
+    });
+
     it("Handles links which do not resolve correctly", () => {
         const project = convert("linkResolutionErrors");
         app.options.setValue("validation", {
