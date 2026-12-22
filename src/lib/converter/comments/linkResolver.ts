@@ -222,7 +222,9 @@ function resolveLinkTag(
 
                 return 1;
             })!;
-            pos = end;
+            // TS ends the link text at an escaped brace, so if there is a pipe right
+            // after the reference, use our own text instead.
+            pos = declRef && /^\s*\|/.test(part.text.substring(declRef[1])) ? declRef[1] : end;
             defaultDisplayText = part.tsLinkText ||
                 (options.preserveLinkText ? part.text : target.name);
         } else {

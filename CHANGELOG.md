@@ -7,6 +7,7 @@ title: Changelog
 ### Bug Fixes
 
 - Anchor links in the mobile hamburger menu now correctly scroll to their target, #3049.
+- Link text containing an escaped brace, like `{@link Foo | a \} b}`, is no longer cut off when TypeScript resolves the link.
 
 ## v0.28.20 (2026-07-05)
 
