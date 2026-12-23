@@ -11,10 +11,11 @@ let apiServerPath: string | undefined;
  */
 export function setTypeScriptServerPath(path: string | undefined): boolean {
     requestedServerPath = path || undefined;
-    return !api || resolveServerPath() === apiServerPath;
+    return !api || getTypeScriptServerPath() === apiServerPath;
 }
 
-function resolveServerPath(): string | undefined {
+/** Get the resolved compiler executable path, or undefined to use the bundled compiler. */
+export function getTypeScriptServerPath(): string | undefined {
     const path = requestedServerPath || process.env["TYPEDOC_TSSERVER_PATH"];
     return path ? resolve(process.cwd(), path) : undefined;
 }
@@ -25,7 +26,7 @@ function resolveServerPath(): string | undefined {
  */
 export function getTypeScriptApi(): ts.API {
     if (!api) {
-        apiServerPath = resolveServerPath();
+        apiServerPath = getTypeScriptServerPath();
         api = new ts.API({ cwd: process.cwd(), tsserverPath: apiServerPath });
     }
     return api;

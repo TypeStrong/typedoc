@@ -1,7 +1,7 @@
 import { basename, join } from "path";
 import { deepStrictEqual as equal } from "assert";
 
-import { normalizePath, Options, TSConfigReader } from "#node-utils";
+import { getTypeScriptServerPath, normalizePath, Options, setTypeScriptServerPath, TSConfigReader } from "#node-utils";
 import { TestLogger } from "../../../TestLogger.js";
 import { type Project, tempdirProject } from "../../../fs-fixture-builder.js";
 import { tmpdir } from "os";
@@ -29,6 +29,19 @@ describe("Options - TSConfigReader", () => {
             logger.expectNoOtherMessages();
         }
     }
+
+    it("Does not clear the root tsserverPath when a package does not set it", async () => {
+        using project = tempdirProject();
+        project.addJsonFile("tsconfig.json", {});
+        const serverPath = join(project.cwd, "tsc");
+        try {
+            setTypeScriptServerPath(serverPath);
+            await readWithProject(project);
+            equal(getTypeScriptServerPath(), serverPath);
+        } finally {
+            setTypeScriptServerPath(undefined);
+        }
+    });
 
     it("Errors if the file cannot be found", async () => {
         options.reset();

@@ -84,7 +84,10 @@ export class TSConfigReader implements OptionsReader {
         logger.verbose(`Reading tsconfig at ${nicePath(fileToRead)}`);
         this.addTagsFromTsdocJson(container, logger, resolve(fileToRead));
 
-        setTypeScriptServerPath(container.getValue("tsserverPath"));
+        // Packages do not inherit this root option, so do not clear it if unset
+        if (container.isSet("tsserverPath")) {
+            setTypeScriptServerPath(container.getValue("tsserverPath"));
+        }
         const parsed = readTsConfig(fileToRead, logger);
         if (!parsed) {
             return;
