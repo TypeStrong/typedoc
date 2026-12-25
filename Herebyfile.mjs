@@ -97,7 +97,7 @@ function createJsBuild() {
         outdir: "dist",
         logLevel: "info",
         format: "esm",
-        target: "node18",
+        target: "node20.16",
         external: [
             "typedoc",
 

@@ -22,6 +22,7 @@ at the root level. The following tables indicate where an option should be set.
 | ----------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
 | [`options`](configuration.md#options)                 | Both     | TypeDoc will read option files when converting each directory and when looking for configuration initially |
 | [`tsconfig`](configuration.md#tsconfig)               | Both     | TypeDoc will read option files when converting each directory and when looking for configuration initially |
+| [`tsserverPath`](configuration.md#tsserverpath)       | Root     | One compiler process is shared by all packages                                                             |
 | [`compilerOptions`](configuration.md#compileroptions) | Package  | In packages mode the TS compiler isn't invoked at the root level                                           |
 | [`plugin`](configuration.md#plugin)                   | Root     | Plugins will only be loaded from the root configuration                                                    |
 

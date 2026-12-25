@@ -1,6 +1,6 @@
 import { ok } from "assert";
 import type { Options, OptionsReader } from "../index.js";
-import { ParameterType } from "../declaration.js";
+import { ParameterType, type TypeDocOptions } from "../declaration.js";
 import { i18n, type Logger, type TranslatedString } from "#utils";
 
 const ARRAY_OPTION_TYPES = new Set<ParameterType | undefined>([
@@ -21,6 +21,7 @@ export class ArgumentsReader implements OptionsReader {
     readonly supportsPackages = false;
     private args: string[];
     private skipErrorReporting = false;
+    private onlyOption?: string;
 
     constructor(priority: number, args = process.argv.slice(2)) {
         this.order = priority;
@@ -29,6 +30,15 @@ export class ArgumentsReader implements OptionsReader {
 
     ignoreErrors() {
         this.skipErrorReporting = true;
+        return this;
+    }
+
+    /**
+     * Parse all arguments, but only set the given option.
+     * @internal
+     */
+    only(name: keyof TypeDocOptions) {
+        this.onlyOption = name;
         return this;
     }
 
@@ -42,6 +52,7 @@ export class ArgumentsReader implements OptionsReader {
         let index = 0;
 
         const trySet = (name: string, value: unknown) => {
+            if (this.onlyOption && name !== this.onlyOption) return;
             try {
                 options.setValue(name, value);
             } catch (err) {

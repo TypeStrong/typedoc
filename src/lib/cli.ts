@@ -24,6 +24,8 @@ async function main() {
             new td.ArgumentsReader(0),
             new td.TypeDocReader(),
             new td.PackageJsonReader(),
+            // TSConfigReader starts the compiler, so this can't wait for the last reader
+            new td.ArgumentsReader(199).ignoreErrors().only("tsserverPath"),
             new td.TSConfigReader(),
             new td.ArgumentsReader(300).ignoreErrors(),
         ]);

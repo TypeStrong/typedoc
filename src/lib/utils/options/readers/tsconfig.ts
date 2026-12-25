@@ -1,6 +1,6 @@
 import { dirname, join, resolve } from "path";
 
-import ts from "typescript";
+import { readJsoncFile } from "../../jsonc.js";
 
 import type { Options, OptionsReader } from "../options.js";
 import { isFile } from "../../fs.js";
@@ -11,6 +11,7 @@ import { createRequire } from "module";
 import { tsdocBlockTags, tsdocInlineTags, tsdocModifierTags } from "../tsdoc-defaults.js";
 import { findTsConfigFile, getTypeDocOptionsFromTsConfig, readTsConfig } from "../../tsconfig.js";
 import { diagnostics } from "../../loggers.js";
+import { setTypeScriptServerPath } from "../../compiler.js";
 
 function isSupportForTags(obj: unknown): obj is Record<TagString, boolean | undefined> {
     return (
@@ -83,6 +84,10 @@ export class TSConfigReader implements OptionsReader {
         logger.verbose(`Reading tsconfig at ${nicePath(fileToRead)}`);
         this.addTagsFromTsdocJson(container, logger, resolve(fileToRead));
 
+        // Packages share the compiler process selected by the root options
+        if (container.packageDir === undefined) {
+            setTypeScriptServerPath(container.getValue("tsserverPath"));
+        }
         const parsed = readTsConfig(fileToRead, logger);
         if (!parsed) {
             return;
@@ -191,16 +196,14 @@ export class TSConfigReader implements OptionsReader {
         }
         this.seenTsdocPaths.add(path);
 
-        const { config, error } = ts.readConfigFile(
-            normalizePath(path),
-            ts.sys.readFile,
-        );
+        const readResult = readJsoncFile(normalizePath(path));
 
-        if (error) {
+        if (!readResult) {
             logger.error(i18n.failed_read_tsdoc_json_0(nicePath(path)));
             return;
         }
 
+        const config = readResult.config;
         if (!Validation.validate(tsDocSchema, config)) {
             logger.error(i18n.invalid_tsdoc_json_0(nicePath(path)));
             return;

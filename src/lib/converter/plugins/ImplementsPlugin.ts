@@ -11,9 +11,9 @@ import {
     type SomeType,
     type Type,
 } from "#models";
-import { findPackageForPath, getHumanName } from "#node-utils";
+import { findPackageForPath, getDeclarations, getHumanName } from "#node-utils";
 import { filterMap, type TranslatedString, zip } from "#utils";
-import ts from "typescript";
+import * as ts from "../../ts.js";
 import { ApplicationEvents } from "../../application-events.js";
 import { ConverterComponent } from "../components.js";
 import type { Context } from "../context.js";
@@ -359,9 +359,8 @@ export class ImplementsPlugin extends ConverterComponent {
             return;
         }
 
-        const declaration = symbol
-            .getDeclarations()
-            ?.find(
+        const declaration = getDeclarations(symbol)
+            .find(
                 (n): n is ts.ClassDeclaration | ts.InterfaceDeclaration =>
                     ts.isClassDeclaration(n) || ts.isInterfaceDeclaration(n),
             );
@@ -429,15 +428,14 @@ export class ImplementsPlugin extends ConverterComponent {
 
             for (const expr of clause.types) {
                 const parentType = context.checker.getTypeAtLocation(
-                    reflection.flags.isStatic ? expr.expression : expr,
+                    reflection.flags.isStatic ? getHeritageName(expr) : expr,
                 );
 
                 const parentProperty = findProperty(reflection, parentType);
                 if (parentProperty) {
-                    const isInherit = property
-                        .getDeclarations()
-                        ?.some((d) => d.parent !== info.declaration) ??
-                        true;
+                    const propertyDeclarations = getDeclarations(property);
+                    const isInherit = propertyDeclarations.length === 0 ||
+                        propertyDeclarations.some((d) => d.parent !== info.declaration);
 
                     createLink(
                         context,
@@ -566,13 +564,18 @@ export class ImplementsPlugin extends ConverterComponent {
     }
 }
 
-function getConstructorPackagePath(context: Context, clause: ts.ExpressionWithTypeArguments): string | undefined {
-    const symbol = context.getSymbolAtLocation(clause.expression);
+// TypeScript 7 parses heritage clauses which only name a type, such as `implements X`, as type references.
+function getHeritageName(element: ts.HeritageClauseElement): ts.Node {
+    return ts.isExpressionWithTypeArguments(element) ? element.expression : element.typeName;
+}
+
+function getConstructorPackagePath(context: Context, clause: ts.HeritageClauseElement): string | undefined {
+    const symbol = context.getSymbolAtLocation(getHeritageName(clause));
     if (!symbol) return undefined;
 
     const resolvedSymbol = context.resolveAliasedSymbol(symbol);
 
-    const symbolPath = resolvedSymbol?.declarations?.[0]?.getSourceFile().fileName;
+    const symbolPath = getDeclarations(resolvedSymbol)[0]?.getSourceFile().fileName;
     if (!symbolPath) return undefined;
 
     return findPackageForPath(symbolPath)?.[0];
@@ -619,23 +622,17 @@ function createLink(
     context: Context,
     reflection: DeclarationReflection,
     clause: ts.HeritageClause,
-    expr: ts.ExpressionWithTypeArguments,
+    expr: ts.HeritageClauseElement,
     symbol: ts.Symbol,
     isInherit: boolean,
 ) {
-    const name = `${expr.expression.getText()}.${getHumanName(symbol.name)}`;
+    const name = `${getHeritageName(expr).getText()}.${getHumanName(symbol.name)}`;
 
-    // We should always have rootSymbols, but check just in case. We use the first
-    // symbol here as TypeDoc's models don't have multiple symbols for the parent
-    // reference. This is technically wrong because symbols might be declared in
-    // multiple locations (interface declaration merging), but that's an uncommon
-    // enough use case that it doesn't seem worthwhile to complicate the rest of the
-    // world to deal with it.
-    // Note that we also need to check that the root symbol isn't this symbol.
-    // This seems to happen sometimes when dealing with interface inheritance.
-    const rootSymbols = context.checker.getRootSymbols(symbol);
-    const ref = rootSymbols.length && rootSymbols[0] != symbol
-        ? context.createSymbolReference(rootSymbols[0], context, name)
+    // A member can have multiple roots, but TypeDoc can only link to one.
+    // Avoid self-references when an interface inherits the original symbol.
+    const [rootSymbol] = context.checker.getRootSymbols(symbol);
+    const ref = rootSymbol && rootSymbol !== symbol
+        ? context.createSymbolReference(rootSymbol, context, name)
         : ReferenceType.createBrokenReference(name, context.project, undefined);
 
     link(reflection);

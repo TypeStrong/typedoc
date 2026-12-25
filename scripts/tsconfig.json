@@ -5,7 +5,9 @@
         "types": ["node"],
 
         "rootDir": ".",
-        "noImplicitAny": false
+        "noImplicitAny": false,
+        "jsx": "preserve"
     },
-    "include": ["."]
+    "include": ["."],
+    "references": [{ "path": "../src/lib/tsconfig.json" }]
 }

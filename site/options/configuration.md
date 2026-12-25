@@ -78,6 +78,25 @@ supported tags.
 
 See [TSDoc Support](../doc-comments/tsdoc-support.md) for details on how to use a `tsdoc.json` file.
 
+## tsserverPath
+
+```bash
+typedoc --tsserverPath ./node_modules/.bin/tsrs
+```
+
+Path to the TypeScript 7 compiler executable that TypeDoc starts to read your project. Defaults
+to the `tsc` bundled with TypeDoc's `typescript` dependency. This can be used to point TypeDoc at a
+different TypeScript 7 build, or at an alternative implementation which speaks the same API
+protocol, such as [tsrs](https://github.com/oxc-project/tsrs). Alternative implementations are
+not officially supported.
+
+The compiler process is started when TypeDoc reads `tsconfig.json`, so this option must be set
+on the command line, in a TypeDoc config file, or in `package.json`. It will be ignored with a
+warning if set under `"typedocOptions"` in `tsconfig.json`.
+
+The `TYPEDOC_TSSERVER_PATH` environment variable may also be used, relative paths are resolved
+from the current working directory. The option takes precedence over the environment variable.
+
 ## compilerOptions
 
 This option may only be set within a config file.
