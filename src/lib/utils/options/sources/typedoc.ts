@@ -37,6 +37,13 @@ export function addTypeDocOptions(options: Pick<Options, "addDeclaration">) {
         defaultValue: "",
     });
     options.addDeclaration({
+        type: ParameterType.Path,
+        name: "tsserverPath",
+        help: () => i18n.help_tsserverPath(),
+        hint: ParameterHint.File,
+        defaultValue: "",
+    });
+    options.addDeclaration({
         name: "compilerOptions",
         help: () => i18n.help_compilerOptions(),
         type: ParameterType.Mixed,

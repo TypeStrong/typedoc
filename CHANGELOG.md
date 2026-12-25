@@ -16,6 +16,10 @@ title: Changelog
   Variables with an `@enum` tag are still converted as enumerations.
 - TypeScript 7 can report union members in a different order, so their order in generated documentation may change.
 
+### Features
+
+- Added the `tsserverPath` option and `TYPEDOC_TSSERVER_PATH` environment variable to choose the TypeScript 7 compiler executable TypeDoc starts, #3098.
+
 ### Bug Fixes
 
 - Anchor links in the mobile hamburger menu now correctly scroll to their target, #3049.

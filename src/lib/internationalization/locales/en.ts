@@ -242,6 +242,8 @@ export default {
     tsconfig_file_specifies_options_file:
         `"typedocOptions" in tsconfig file specifies an option file to read but the option file has already been read. This is likely a misconfiguration`,
     tsconfig_file_specifies_tsconfig_file: `"typedocOptions" in tsconfig file may not specify a tsconfig file to read`,
+    tsserverPath_0_ignored_compiler_already_started:
+        `The tsserverPath option ({0}) was set after the TypeScript compiler process started and will be ignored. Set it on the command line, in a TypeDoc config file, or with the TYPEDOC_TSSERVER_PATH environment variable`,
     tags_0_defined_in_typedoc_json_overwritten_by_tsdoc_json:
         `The {0} defined in typedoc.json will be overwritten by configuration in tsdoc.json`,
     failed_read_tsdoc_json_0: `Failed to read tsdoc.json file at {0}`,
@@ -261,6 +263,8 @@ export default {
     help_tsconfig:
         "Specify a TypeScript config file that should be loaded. If not specified TypeDoc will look for 'tsconfig.json' in the current directory",
     help_compilerOptions: "Selectively override the TypeScript compiler options used by TypeDoc",
+    help_tsserverPath:
+        "Path to the TypeScript 7 compiler executable TypeDoc should start. Defaults to the bundled tsc, or TYPEDOC_TSSERVER_PATH if set",
     help_lang: "Sets the language to be used in generation and in TypeDoc's messages",
     help_locales:
         "Add translations for a specified locale. This option is primarily intended to be used as a stopgap while waiting for official locale support to be added to TypeDoc",
