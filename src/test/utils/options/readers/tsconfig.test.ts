@@ -30,13 +30,19 @@ describe("Options - TSConfigReader", () => {
         }
     }
 
-    it("Does not clear the root tsserverPath when a package does not set it", async () => {
+    it("Does not change the root tsserverPath when reading package options", async () => {
         using project = tempdirProject();
         project.addJsonFile("tsconfig.json", {});
+        project.write();
         const serverPath = join(project.cwd, "tsc");
+        const packageOptions = options.copyForPackage(project.cwd);
         try {
             setTypeScriptServerPath(serverPath);
-            await readWithProject(project);
+            await packageOptions.read(logger, project.cwd);
+            equal(getTypeScriptServerPath(), serverPath);
+
+            packageOptions.setValue("tsserverPath", join(project.cwd, "other-tsc"));
+            await packageOptions.read(logger, project.cwd);
             equal(getTypeScriptServerPath(), serverPath);
         } finally {
             setTypeScriptServerPath(undefined);

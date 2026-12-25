@@ -250,7 +250,7 @@ export class Application extends AbstractComponent<
         readers: readonly OptionsReader[] = DEFAULT_READERS,
     ): Promise<Application> {
         const app = new Application(DETECTOR);
-        readers.forEach((r) => app.options.addReader(r));
+        app.addReaders(readers, options);
         app.options.reset();
         app.setOptions(options, /* reportErrors */ false);
         app.internationalization.setLocale(app.lang);
@@ -281,7 +281,7 @@ export class Application extends AbstractComponent<
         readers: readonly OptionsReader[] = DEFAULT_READERS,
     ): Promise<Application> {
         const app = new Application(DETECTOR);
-        readers.forEach((r) => app.options.addReader(r));
+        app.addReaders(readers, options);
         await app._bootstrap(options);
         return app;
     }
@@ -296,6 +296,20 @@ export class Application extends AbstractComponent<
         const app: Application = new Application(DETECTOR);
         app.files = new FileRegistry();
         return app;
+    }
+
+    private addReaders(readers: readonly OptionsReader[], { tsserverPath }: TypeDocOptions) {
+        readers.forEach((r) => this.options.addReader(r));
+
+        // TSConfigReader starts the compiler, so config files must be overridden before it runs
+        if (tsserverPath !== undefined) {
+            this.options.addReader({
+                name: "tsserver-path",
+                order: 199,
+                supportsPackages: false,
+                read: (container) => container.setValue("tsserverPath", tsserverPath),
+            });
+        }
     }
 
     private async _bootstrap(options: TypeDocOptions) {
