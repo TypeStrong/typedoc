@@ -102,7 +102,7 @@ describe("Merging projects", () => {
 
         const app = await Application.bootstrap({
             entryPointStrategy: EntryPointStrategy.Packages,
-            entryPoints: [join(fixture.cwd, "lib"), join(fixture.cwd, "app")],
+            entryPoints: [normalizePath(join(fixture.cwd, "lib")), normalizePath(join(fixture.cwd, "app"))],
             packageOptions: { entryPoints: ["index.ts"], disableSources: true },
             externalSymbolLinkMappings: { lib: { "__type.mapped": "https://example.com/legacy" } },
         }, [new TSConfigReader()]);
@@ -154,7 +154,7 @@ describe("Merging projects", () => {
         emitDeclarations(fixture.cwd);
 
         const app = await Application.bootstrap({
-            entryPoints: [join(fixture.cwd, "app/index.ts")],
+            entryPoints: [normalizePath(join(fixture.cwd, "app/index.ts"))],
             tsconfig: join(fixture.cwd, "app/tsconfig.json"),
             disableSources: true,
         }, [new TSConfigReader()]);
