@@ -39,6 +39,8 @@ export interface InlineTagDisplayPart {
     text: string;
     target?: Reflection | string | ReflectionSymbolId;
     tsLinkText?: string;
+    /** Owner and property of a type literal in a mapped declaration, for cross-package resolution. */
+    tsLinkMember?: { owner: string; name: string };
 }
 
 /**
@@ -289,6 +291,7 @@ export class Comment {
                             text: part.text,
                             target: new ReflectionSymbolId(part.target),
                             tsLinkText: part.tsLinkText,
+                            tsLinkMember: part.tsLinkMember,
                         } satisfies InlineTagDisplayPart;
                     } else {
                         assertNever(part.target);

@@ -1,4 +1,4 @@
-import type { ReflectionSymbolId } from "#models";
+import type { InlineTagDisplayPart, ReflectionSymbolId } from "#models";
 
 export enum TokenSyntaxKind {
     Text = "text",
@@ -18,5 +18,6 @@ export interface Token {
 
     // These come from the compiler for use if useTsLinkResolution is on
     tsLinkTarget?: ReflectionSymbolId;
+    tsLinkMember?: InlineTagDisplayPart["tsLinkMember"];
     tsLinkText?: string;
 }

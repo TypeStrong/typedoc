@@ -792,6 +792,9 @@ function inlineTag(
     if (tagName.tsLinkTarget) {
         inlineTag.target = tagName.tsLinkTarget;
     }
+    if (tagName.tsLinkMember) {
+        inlineTag.tsLinkMember = tagName.tsLinkMember;
+    }
     // Separated from tsLinkTarget to avoid storing a useless empty string
     // if TS doesn't have an opinion on what the link text should be.
     if (tagName.tsLinkText) {

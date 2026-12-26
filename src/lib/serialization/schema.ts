@@ -395,6 +395,7 @@ export interface InlineTagDisplayPart {
     text: string;
     target?: string | ReflectionId | ReflectionSymbolId;
     tsLinkText?: string;
+    tsLinkMember?: M.InlineTagDisplayPart["tsLinkMember"];
 }
 
 /**

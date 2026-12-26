@@ -190,9 +190,43 @@ function resolveLinkTag(
 
     // Might already know where it should go if useTsLinkResolution is turned on
     if (part.target instanceof ReflectionSymbolId) {
-        const tsTargets = reflection.project.getReflectionsFromSymbolId(
+        let tsTargets = reflection.project.getReflectionsFromSymbolId(
             part.target,
         );
+
+        // In a merged project, __type.x may belong to another variable, while the
+        // actual source member is __object.x. Match the owner's package and file too.
+        let memberTarget: Reflection | undefined;
+        const member = part.tsLinkMember;
+        const ownerKinds = ReflectionKind.Variable | ReflectionKind.Enum | ReflectionKind.Namespace;
+        if (member && !Number.isFinite(part.target.pos)) {
+            const ownerId = new ReflectionSymbolId({
+                ...part.target.toObject(),
+                qualifiedName: member.owner,
+            });
+            const owner = reflection.project.getReflectionsFromSymbolId(ownerId)
+                .find(r => r.kindOf(ownerKinds));
+            if (owner?.isDeclaration()) {
+                const container = owner.type?.type === "reflection" ? owner.type.declaration : owner;
+                memberTarget = container.children?.find(child => child.name === member.name);
+            }
+            // A hidden owner or member must not redirect to another object's property.
+            tsTargets = tsTargets.filter(t => t === memberTarget);
+        } else if (member && !tsTargets.length && declRef) {
+            // Before merging, a re-export of the source can have a different position
+            // from its mapped declaration. Verify the local candidate's owner.
+            const candidate = resolveDeclarationReference(reflection, declRef[0]);
+            const parent = candidate?.parent;
+            const owner = parent?.kindOf(ReflectionKind.TypeLiteral) ? parent.parent : parent;
+            const id = owner && reflection.project.getSymbolIdFromReflection(owner);
+            if (
+                candidate?.name === member.name && owner?.kindOf(ownerKinds) &&
+                id?.packageName === part.target.packageName && id.packagePath === part.target.packagePath &&
+                id.qualifiedName === member.owner
+            ) {
+                memberTarget = candidate;
+            }
+        }
 
         if (tsTargets.length) {
             // Find the target most likely to have a real url in the generated documentation
@@ -253,10 +287,18 @@ function resolveLinkTag(
                     target = externalResolveResult.target;
                     defaultDisplayText = externalResolveResult.caption || defaultDisplayText;
             }
+
+            // Keep existing external mappings ahead of the new fallback.
+            if (!target && memberTarget) {
+                target = memberTarget;
+                pos = end;
+                defaultDisplayText = part.tsLinkText || (options.preserveLinkText ? part.text : target.name);
+            }
         }
     }
 
-    if (!target && declRef) {
+    // A local export may have the same name as the import, even before merging.
+    if (!target && declRef && !part.tsLinkMember) {
         // Got one, great! Try to resolve the link
         target = resolveDeclarationReference(reflection, declRef[0]);
         pos = declRef[1];
@@ -312,6 +354,7 @@ function resolveLinkTag(
     }
 
     part.target = target;
+    delete part.tsLinkMember;
     part.text = part.text.substring(pos).trim() || defaultDisplayText || part.text;
 
     return part;
