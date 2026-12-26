@@ -7,6 +7,7 @@ title: Changelog
 ### Bug Fixes
 
 - Anchor links in the mobile hamburger menu now correctly scroll to their target, #3049.
+- Fixed cross-package links to members of exported object literals, #3045.
 
 ## v0.28.20 (2026-07-05)
 

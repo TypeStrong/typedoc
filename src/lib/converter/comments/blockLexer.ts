@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { normalizePath } from "#node-utils";
 import { type Token, TokenSyntaxKind } from "./lexer.js";
 import { resolveAliasedSymbol } from "../utilities/symbols.js";
 import type { Context } from "../context.js";
@@ -365,6 +366,21 @@ function* lexBlockComment2(
                         resolveAliasedSymbol(tsTarget, checker!),
                     );
                     token.tsLinkText = link.text.replace(/^\s*\|\s*/, "");
+
+                    // The emitted type literal loses its variable name. Capture it before
+                    // merging packages, since the link text may use an import alias.
+                    const literal = tsTarget.parent?.declarations?.[0];
+                    if (
+                        literal && ts.isTypeLiteralNode(literal) && ts.isVariableDeclaration(literal.parent) &&
+                        literal.parent.symbol && literal.getSourceFile().isDeclarationFile &&
+                        token.tsLinkTarget.fileName &&
+                        token.tsLinkTarget.fileName !== normalizePath(literal.getSourceFile().fileName)
+                    ) {
+                        token.tsLinkMember = {
+                            owner: createSymbolId(literal.parent.symbol).qualifiedName,
+                            name: tsTarget.name,
+                        };
+                    }
                 }
             }
         }
